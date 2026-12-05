@@ -1,0 +1,53 @@
+/* Diário da Notícia — ajustes responsivos, sem alterar dados ou rotas */
+html { -webkit-text-size-adjust: 100%; }
+body { min-width: 0; overflow-x: clip; }
+img, video, iframe { max-width: 100%; }
+img { height: auto; }
+.container, .topo, .conteudo, .card, .destaque, .materia { min-width: 0; }
+h1, h2, h3, p, a { overflow-wrap: break-word; }
+a, button { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .patrocinadores-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .container { width: 100%; margin: 16px auto; padding: 0 12px; }
+  .topo { padding: 14px 12px; gap: 8px; }
+  .logo { font-size: clamp(20px, 6vw, 26px); line-height: 1.15; }
+  nav ul { padding: 11px 12px; gap: 18px; scrollbar-width: thin; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .destaque { margin-bottom: 22px; }
+  .destaque img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+  .destaque-conteudo { padding: 17px; }
+  .destaque h1 { font-size: clamp(23px, 6.2vw, 29px); line-height: 1.23; }
+  .destaque p { font-size: 16px; line-height: 1.6; }
+  .card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+  .card-conteudo { padding: 16px; }
+  .card h2 { font-size: 21px; line-height: 1.35; }
+  .card p { font-size: 15px; line-height: 1.6; }
+  .secao-titulo { font-size: 22px; margin: 24px 0 16px; }
+  .leia-mais { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .patrocinadores { margin-top: 30px; }
+  .patrocinadores-grid { gap: 10px; }
+  .patrocinador img { height: auto; aspect-ratio: 4 / 3; object-fit: contain; }
+  .patrocinador-nome { padding: 9px; font-size: 13px; overflow-wrap: anywhere; }
+  .materia { border-radius: 10px; }
+  .conteudo { padding: 20px 16px; }
+  .conteudo h1 { font-size: clamp(25px, 6.5vw, 32px); line-height: 1.23; }
+  .resumo { font-size: 17px; line-height: 1.55; }
+  .texto { font-size: 17px; line-height: 1.75; overflow-wrap: anywhere; }
+  .imagem-principal { width: 100%; height: auto; max-height: none; object-fit: contain; }
+  .botoes { gap: 10px; }
+  .botoes .btn { width: 100%; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; white-space: normal; text-align: center; }
+  footer { margin-top: 32px; padding: 26px 16px; }
+}
+@media (max-width: 360px) {
+  .container { padding: 0 9px; }
+  .conteudo { padding: 17px 13px; }
+  .patrocinadores-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .patrocinador, .btn { transition: none; }
+}
