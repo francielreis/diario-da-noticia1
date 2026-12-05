@@ -1462,7 +1462,7 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
 {% set imagem_compartilhar = imagem_original.replace('/image/upload/', '/image/upload/c_pad,w_1200,h_630,b_rgb:ffffff,f_jpg/') if 'res.cloudinary.com/' in imagem_original and '/image/upload/' in imagem_original else imagem_original %}
 <meta property="og:image" content="{{ imagem_compartilhar }}">
 <meta property="og:image:secure_url" content="{{ imagem_compartilhar }}">
-<meta property="og:image:type" content="{{ 'image/jpeg' if '/f_jpg/' in imagem_compartilhar or imagem_compartilhar.lower().split('?')[0].endswith(('.jpg', '.jpeg')) else 'image/png' }}">
+<meta property="og:image:type" content="{{ 'image/jpeg' if 'f_jpg/' in imagem_compartilhar or imagem_compartilhar.lower().split('?')[0].endswith(('.jpg', '.jpeg')) else 'image/png' }}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{{ noticia.titulo }}">
@@ -1482,7 +1482,7 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
 <h2>Compartilhe esta notícia</h2>
 <div class="share-buttons">
 <button type="button" id="compartilhar-noticia">Compartilhar notícia</button>
-<a class="whatsapp" href="https://wa.me/?text={{ (noticia.titulo ~ ' ' ~ url_for('noticia',id=noticia.id,_external=true,preview='2'))|urlencode }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+<a class="whatsapp" href="https://wa.me/?text={{ url_for('noticia',id=noticia.id,_external=true,preview='3')|urlencode }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
 <a href="https://www.facebook.com/sharer/sharer.php?u={{ url_for('noticia',id=noticia.id,_external=true)|urlencode }}" target="_blank" rel="noopener noreferrer">Facebook</a>
 <button type="button" id="compartilhar-instagram">{{ instagram_icon() }} Compartilhar no Instagram</button>
 <button type="button" id="copiar-link">Copiar link</button>
@@ -1521,7 +1521,7 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
    status.textContent='';
    if(typeof navigator.share==='function'){
      try{
-       await navigator.share({title:titulo,text:titulo,url:link});
+       await navigator.share({url:link});
        status.textContent='Notícia enviada ao aplicativo escolhido.';
        return;
      }catch(e){
