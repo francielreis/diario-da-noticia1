@@ -1371,7 +1371,7 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
   voz.onerror=()=>{status.textContent='O navegador bloqueou o áudio. Toque em Ouvir boletim.';botao.style.boxShadow='';};
   speechSynthesis.speak(voz);
  }
- function abrir(){painel.hidden=!painel.hidden;botao.setAttribute('aria-expanded',String(!painel.hidden));if(!painel.hidden){atualizarHora();carregarClima();}}
+ function abrir(){const abrindo=painel.hidden;painel.hidden=!abrindo;botao.setAttribute('aria-expanded',String(abrindo));if(abrindo){atualizarHora();carregarClima();falar('Olá! Eu sou o assistente Reis Tech e Software do Diário da Notícia. '+$('reis-hora').textContent+' Vou apresentar as notícias, o clima e nossos patrocinadores.');}else{if('speechSynthesis' in window)speechSynthesis.cancel();}}
  botao.addEventListener('click',abrir);
  $('reis-fechar').addEventListener('click',()=>{painel.hidden=true;botao.setAttribute('aria-expanded','false');});
  $('reis-cidade').addEventListener('change',carregarClima);
