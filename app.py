@@ -797,18 +797,28 @@ def erro_500(error):
 
 
 # Dados meteorológicos de Picos (PI) – MET Norway, CC BY 4.0.
-_clima_cache = {'expira_em': 0, 'dados': None}
+_clima_cache = {}
+_CIDADES_CLIMA = {
+    'Picos': (-7.0769, -41.4669),
+    'Campo Grande do Piauí': (-7.129, -41.035),
+    'Monsenhor Hipólito': (-6.992, -41.031),
+}
 _clima_lock = Lock()
 
 
 @app.route('/api/tempo')
 def api_tempo():
+    cidade = request.args.get('cidade', 'Picos')
+    if cidade not in _CIDADES_CLIMA:
+        return jsonify({'erro': 'Cidade não atendida'}), 400
+    lat, lon = _CIDADES_CLIMA[cidade]
     with _clima_lock:
-        if _clima_cache['dados'] and time.monotonic() < _clima_cache['expira_em']:
-            return jsonify(_clima_cache['dados'])
+        cached = _clima_cache.get(cidade)
+        if cached and time.monotonic() < cached['expira_em']:
+            return jsonify(cached['dados'])
         request_clima = Request(
             'https://api.met.no/weatherapi/locationforecast/2.0/compact'
-            '?lat=-7.0769&lon=-41.4669',
+            f'?lat={lat}&lon={lon}',
             headers={
                 'User-Agent': 'DiarioDaNoticia/1.0 (https://github.com/francielreis/diario-da-noticia1)',
                 'Accept': 'application/json'
@@ -870,7 +880,7 @@ def api_tempo():
                 })
 
             clima = {
-                'cidade': 'Picos, PI',
+                'cidade': cidade + ', PI',
                 'temperatura': round(temperatura),
                 'condicao': proximas.get('summary', {}).get('symbol_code', ''),
                 'previsto_para': periodo.get('time'),
