@@ -1278,6 +1278,58 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
  window.setInterval(updateWeather,900000);
 })();
 </script>
+
+<!-- Assistente de voz Reis Tech e Software: ativado somente pelo visitante -->
+<aside id="reis-assistente" aria-label="Assistente Reis Tech e Software" style="position:fixed;bottom:18px;right:16px;z-index:9999;font-family:Arial,sans-serif">
+ <button type="button" id="reis-abrir" aria-expanded="false" aria-controls="reis-painel" style="border:0;border-radius:28px;padding:13px 17px;background:#ba1828;color:white;box-shadow:0 5px 22px #0004;font-weight:700;cursor:pointer">🔊 Reis Tech e Software</button>
+ <section id="reis-painel" hidden style="width:min(330px,calc(100vw - 32px));margin-top:9px;background:white;color:#20242b;border:1px solid #e5e7eb;border-radius:14px;box-shadow:0 8px 28px #0003;padding:16px">
+  <strong style="font-size:16px">🤖 Reis Tech e Software</strong>
+  <p id="reis-hora" style="margin:10px 0;font-size:14px">Carregando horário...</p>
+  <p id="reis-clima" role="status" style="margin:10px 0;font-size:14px">Consultando previsão de Picos (PI)...</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+   <button type="button" id="reis-falar" style="background:#ba1828;color:white;border:0;border-radius:7px;padding:10px 13px;cursor:pointer">▶ Ouvir boletim</button>
+   <button type="button" id="reis-parar" style="background:#f0f1f3;color:#20242b;border:0;border-radius:7px;padding:10px 13px;cursor:pointer">■ Parar voz</button>
+  </div>
+  <small style="display:block;color:#697483;margin-top:11px">Previsão: MET Norway · horário de Brasília/Piauí (UTC−3). A voz depende do navegador.</small>
+ </section>
+</aside>
+<script>
+(function(){
+ const abrir=document.getElementById('reis-abrir'), painel=document.getElementById('reis-painel');
+ const hora=document.getElementById('reis-hora'), clima=document.getElementById('reis-clima');
+ let boletimClima='A previsão do tempo está indisponível no momento.';
+ const relogio=()=>{hora.textContent='Agora são '+new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',hour:'2-digit',minute:'2-digit'}).format(new Date())+' no Piauí.';};
+ const condicao=(s)=>{s=String(s||'');if(s.includes('thunder'))return 'possibilidade de trovoadas';if(s.includes('rain'))return 'possibilidade de chuva';if(s.includes('cloudy'))return 'céu nublado';if(s.includes('partlycloudy'))return 'céu parcialmente nublado';if(s.includes('clearsky')||s.includes('fair'))return 'tempo aberto';return 'condições variáveis';};
+ async function carregarClima(){
+  try{
+   const resposta=await fetch('/api/tempo',{cache:'no-store'});
+   if(!resposta.ok)throw new Error('indisponível');
+   const dados=await resposta.json();
+   if(typeof dados.temperatura!=='number')throw new Error('sem temperatura');
+   const dias=Array.isArray(dados.previsao)?dados.previsao:[];
+   const hoje=dias.find(d=>d.dia==='Hoje');
+   const detalhe=hoje?' Mínima prevista de '+hoje.min+' e máxima de '+hoje.max+' graus.':'';
+   boletimClima='Em Picos, Piauí, a temperatura prevista é de '+dados.temperatura+' graus, com '+condicao(dados.condicao)+'.'+detalhe;
+   clima.textContent=boletimClima;
+  }catch(e){clima.textContent=boletimClima;}
+ }
+ abrir.addEventListener('click',()=>{painel.hidden=!painel.hidden;abrir.setAttribute('aria-expanded',String(!painel.hidden));if(!painel.hidden){relogio();carregarClima();}});
+ document.getElementById('reis-falar').addEventListener('click',()=>{
+  relogio();
+  if(!('speechSynthesis' in window)){clima.textContent+=' A leitura em voz não é suportada neste navegador.';return;}
+  window.speechSynthesis.cancel();
+  const msg=new SpeechSynthesisUtterance('Olá! Eu sou o assistente Reis Tech e Software, do portal Diário da Notícia. '+hora.textContent+' '+boletimClima);
+  msg.lang='pt-BR';msg.rate=0.95;
+  const vozes=window.speechSynthesis.getVoices();
+  const voz=vozes.find(v=>v.lang.toLowerCase()==='pt-br');
+  if(voz)msg.voice=voz;
+  window.speechSynthesis.speak(msg);
+ });
+ document.getElementById('reis-parar').addEventListener('click',()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();});
+ window.addEventListener('pagehide',()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();});
+ relogio();setInterval(relogio,60000);
+})();
+</script>
 {% block scripts %}{% endblock %}
 </body></html>
 """,
