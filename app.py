@@ -1286,7 +1286,9 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
   <div style="display:flex;align-items:center;gap:8px"><svg width="48" height="54" viewBox="0 0 80 92" role="img" aria-label="Robô Reis Tech e Software" style="flex-shrink:0;filter:drop-shadow(0 0 5px #19baff)"><path d="M40 11V3" stroke="#38bdf8" stroke-width="4"/><circle cx="40" cy="3" r="3" fill="#38bdf8"/><rect x="11" y="12" width="58" height="54" rx="23" fill="#f5f8ff" stroke="#3b82f6" stroke-width="3"/><rect x="18" y="20" width="44" height="37" rx="15" fill="#071b38"/><path d="M25 36q6-8 12 0M43 36q6-8 12 0" stroke="#4de1ff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M31 45q9 8 18 0" stroke="#4de1ff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="4" y="30" width="8" height="19" rx="4" fill="#168aff"/><rect x="68" y="30" width="8" height="19" rx="4" fill="#168aff"/><path d="M22 68h36l10 21H12z" fill="#edf5ff" stroke="#3b82f6" stroke-width="3"/><path d="M30 77h20" stroke="#168aff" stroke-width="3"/></svg><strong style="font-size:16px">Reis Tech e Software</strong></div>
   <p id="reis-hora" style="margin:10px 0;font-size:14px">Carregando horário...</p>
   <p id="reis-clima" role="status" style="margin:10px 0;font-size:14px">Consultando previsão de Picos (PI)...</p>
+  <div id="reis-patrocinadores-texto" role="status" style="font-size:13px;background:#f4f7fb;padding:10px;border-radius:8px;margin:10px 0">Carregando patrocinadores...</div>
   <label style="display:flex;gap:7px;align-items:center;font-size:13px;margin:10px 0"><input type="checkbox" id="reis-auto-patrocinadores"> Ativar anúncios por voz ao rolar a página</label>
+  <p id="reis-status-voz" role="status" style="font-size:12px;color:#566171;margin:4px 0 12px">Para ouvir automaticamente, marque a opção acima e desça até os patrocinadores.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
    <button type="button" id="reis-falar" style="background:#ba1828;color:white;border:0;border-radius:7px;padding:10px 13px;cursor:pointer">▶ Ouvir boletim</button>
    <button type="button" id="reis-parar" style="background:#f0f1f3;color:#20242b;border:0;border-radius:7px;padding:10px 13px;cursor:pointer">■ Parar voz</button>
@@ -1303,6 +1305,11 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
  const boletimPatrocinadores=patrocinadoresAtivos.length
   ? ' Este boletim tem o apoio dos nossos patrocinadores: '+patrocinadoresAtivos.join(', ')+'. O Diário da Notícia agradece a parceria!'
   : '';
+ const textoPatrocinadores=document.getElementById('reis-patrocinadores-texto');
+ const statusVoz=document.getElementById('reis-status-voz');
+ textoPatrocinadores.textContent=patrocinadoresAtivos.length
+  ? 'Nossos patrocinadores: '+patrocinadoresAtivos.join(', ')+'.'
+  : 'Nenhum patrocinador ativo cadastrado no momento.';
  const relogio=()=>{hora.textContent='Agora são '+new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',hour:'2-digit',minute:'2-digit'}).format(new Date())+' no Piauí.';};
  const condicao=(s)=>{s=String(s||'');if(s.includes('thunder'))return 'possibilidade de trovoadas';if(s.includes('rain'))return 'possibilidade de chuva';if(s.includes('cloudy'))return 'céu nublado';if(s.includes('partlycloudy'))return 'céu parcialmente nublado';if(s.includes('clearsky')||s.includes('fair'))return 'tempo aberto';return 'condições variáveis';};
  async function carregarClima(){
@@ -1336,11 +1343,16 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
   if(patrocinadoresAnunciados || !autoPatrocinadores.checked || !patrocinadoresAtivos.length)return;
   if(!('speechSynthesis' in window))return;
   patrocinadoresAnunciados=true;
+  statusVoz.textContent='Você chegou aos patrocinadores. Anúncio solicitado ao navegador.';
+
   window.speechSynthesis.cancel();
   const anuncio=new SpeechSynthesisUtterance('Atenção! Conheça os patrocinadores do Diário da Notícia: '+patrocinadoresAtivos.join(', ')+'. Agradecemos a parceria e o apoio à informação com credibilidade.');
   anuncio.lang='pt-BR';anuncio.rate=0.95;
   const voz=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()==='pt-br');
   if(voz)anuncio.voice=voz;
+  anuncio.onstart=()=>{statusVoz.textContent='🔊 Anunciando os patrocinadores.';};
+  anuncio.onend=()=>{statusVoz.textContent='Anúncio concluído.';};
+  anuncio.onerror=()=>{statusVoz.textContent='O navegador não permitiu a voz automática. Toque em Ouvir boletim.';};
   window.speechSynthesis.speak(anuncio);
  }
  const secaoPatrocinadores=document.getElementById('patrocinadores');
@@ -1351,6 +1363,9 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
   observador.observe(secaoPatrocinadores);
  }
  autoPatrocinadores.addEventListener('change',()=>{
+  statusVoz.textContent=autoPatrocinadores.checked
+   ? 'Anúncios por voz ativados. Desça até a seção de patrocinadores.'
+   : 'Anúncios automáticos desativados. Os nomes continuam visíveis acima.';
   if(autoPatrocinadores.checked && secaoPatrocinadores){
    const retangulo=secaoPatrocinadores.getBoundingClientRect();
    if(retangulo.top<innerHeight && retangulo.bottom>0)anunciarPatrocinadores();
