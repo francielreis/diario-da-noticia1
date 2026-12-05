@@ -886,12 +886,12 @@ def api_tempo():
                 'previsto_para': periodo.get('time'),
                 'previsao': previsao_dias
             }
-            _clima_cache.update({'dados': clima, 'expira_em': time.monotonic() + 1200})
+            _clima_cache[cidade] = {'dados': clima, 'expira_em': time.monotonic() + 1200}
             return jsonify(clima)
         except (OSError, ValueError, KeyError, IndexError, TypeError) as erro:
             app.logger.warning('Clima indisponível: %s', erro)
-            if _clima_cache['dados']:
-                return jsonify(_clima_cache['dados'])
+            if cached:
+                return jsonify(cached['dados'])
             return jsonify({'erro': 'Temperatura indisponível'}), 503
 
 
