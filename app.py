@@ -1286,6 +1286,7 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
   <strong style="font-size:16px">🤖 Reis Tech e Software</strong>
   <p id="reis-hora" style="margin:10px 0;font-size:14px">Carregando horário...</p>
   <p id="reis-clima" role="status" style="margin:10px 0;font-size:14px">Consultando previsão de Picos (PI)...</p>
+  <label style="display:flex;gap:7px;align-items:center;font-size:13px;margin:10px 0"><input type="checkbox" id="reis-auto-patrocinadores"> Ativar anúncios por voz ao rolar a página</label>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
    <button type="button" id="reis-falar" style="background:#ba1828;color:white;border:0;border-radius:7px;padding:10px 13px;cursor:pointer">▶ Ouvir boletim</button>
    <button type="button" id="reis-parar" style="background:#f0f1f3;color:#20242b;border:0;border-radius:7px;padding:10px 13px;cursor:pointer">■ Parar voz</button>
@@ -1328,6 +1329,32 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
   const voz=vozes.find(v=>v.lang.toLowerCase()==='pt-br');
   if(voz)msg.voice=voz;
   window.speechSynthesis.speak(msg);
+ });
+ const autoPatrocinadores=document.getElementById('reis-auto-patrocinadores');
+ let patrocinadoresAnunciados=false;
+ function anunciarPatrocinadores(){
+  if(patrocinadoresAnunciados || !autoPatrocinadores.checked || !patrocinadoresAtivos.length)return;
+  if(!('speechSynthesis' in window))return;
+  patrocinadoresAnunciados=true;
+  window.speechSynthesis.cancel();
+  const anuncio=new SpeechSynthesisUtterance('Atenção! Conheça os patrocinadores do Diário da Notícia: '+patrocinadoresAtivos.join(', ')+'. Agradecemos a parceria e o apoio à informação com credibilidade.');
+  anuncio.lang='pt-BR';anuncio.rate=0.95;
+  const voz=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()==='pt-br');
+  if(voz)anuncio.voice=voz;
+  window.speechSynthesis.speak(anuncio);
+ }
+ const secaoPatrocinadores=document.getElementById('patrocinadores');
+ if(secaoPatrocinadores && 'IntersectionObserver' in window){
+  const observador=new IntersectionObserver(entradas=>{
+   if(entradas.some(entrada=>entrada.isIntersecting))anunciarPatrocinadores();
+  },{threshold:0.12});
+  observador.observe(secaoPatrocinadores);
+ }
+ autoPatrocinadores.addEventListener('change',()=>{
+  if(autoPatrocinadores.checked && secaoPatrocinadores){
+   const retangulo=secaoPatrocinadores.getBoundingClientRect();
+   if(retangulo.top<innerHeight && retangulo.bottom>0)anunciarPatrocinadores();
+  }
  });
  document.getElementById('reis-parar').addEventListener('click',()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();});
  window.addEventListener('pagehide',()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();});
