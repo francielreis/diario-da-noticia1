@@ -1458,14 +1458,14 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
 <meta property="og:type" content="article">
 <meta property="og:url" content="{{ url_for('noticia',id=noticia.id,_external=true) }}">
 <meta property="og:site_name" content="Diário da Notícia">
-{% if noticia.imagem %}
-<meta property="og:image" content="{{ noticia.imagem }}">
-<meta name="twitter:image" content="{{ noticia.imagem }}">
-{% else %}
-<meta property="og:image" content="https://res.cloudinary.com/vfb51pce/image/upload/c_pad,w_1200,h_630,b_rgb:ffffff/v1791382162/diario-da-noticia/meqhpk6wlchcqifsyx94.png">
-<meta name="twitter:image" content="https://res.cloudinary.com/vfb51pce/image/upload/c_pad,w_1200,h_630,b_rgb:ffffff/v1791382162/diario-da-noticia/meqhpk6wlchcqifsyx94.png">
-{% endif %}
-<meta property="og:image:alt" content="{{ noticia.titulo if noticia.imagem else 'Diário da Notícia, portal de notícias do Piauí' }}">
+{% set imagem_compartilhar = noticia.imagem if noticia.imagem and noticia.imagem.startswith('https://') else 'https://res.cloudinary.com/vfb51pce/image/upload/c_pad,w_1200,h_630,b_rgb:ffffff/v1791382162/diario-da-noticia/meqhpk6wlchcqifsyx94.png' %}
+<meta property="og:image" content="{{ imagem_compartilhar }}">
+<meta property="og:image:secure_url" content="{{ imagem_compartilhar }}">
+<meta property="og:image:type" content="{{ 'image/png' if imagem_compartilhar.lower().split('?')[0].endswith('.png') else 'image/jpeg' }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ noticia.titulo }}">
+<meta name="twitter:image" content="{{ imagem_compartilhar }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ noticia.titulo }}">
 <meta name="twitter:description" content="{{ (noticia.resumo or noticia.titulo)|truncate(180) }}">
