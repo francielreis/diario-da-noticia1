@@ -1298,6 +1298,10 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
  const abrir=document.getElementById('reis-abrir'), painel=document.getElementById('reis-painel');
  const hora=document.getElementById('reis-hora'), clima=document.getElementById('reis-clima');
  let boletimClima='A previsão do tempo está indisponível no momento.';
+ const patrocinadoresAtivos={{ patrocinadores | default([], true) | map(attribute='nome') | list | tojson }};
+ const boletimPatrocinadores=patrocinadoresAtivos.length
+  ? ' Este boletim tem o apoio dos nossos patrocinadores: '+patrocinadoresAtivos.join(', ')+'. O Diário da Notícia agradece a parceria!'
+  : '';
  const relogio=()=>{hora.textContent='Agora são '+new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',hour:'2-digit',minute:'2-digit'}).format(new Date())+' no Piauí.';};
  const condicao=(s)=>{s=String(s||'');if(s.includes('thunder'))return 'possibilidade de trovoadas';if(s.includes('rain'))return 'possibilidade de chuva';if(s.includes('cloudy'))return 'céu nublado';if(s.includes('partlycloudy'))return 'céu parcialmente nublado';if(s.includes('clearsky')||s.includes('fair'))return 'tempo aberto';return 'condições variáveis';};
  async function carregarClima(){
@@ -1318,7 +1322,7 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
   relogio();
   if(!('speechSynthesis' in window)){clima.textContent+=' A leitura em voz não é suportada neste navegador.';return;}
   window.speechSynthesis.cancel();
-  const msg=new SpeechSynthesisUtterance('Olá! Eu sou o assistente Reis Tech e Software, do portal Diário da Notícia. '+hora.textContent+' '+boletimClima);
+  const msg=new SpeechSynthesisUtterance('Olá! Eu sou o assistente Reis Tech e Software, do portal Diário da Notícia. '+hora.textContent+' '+boletimClima+boletimPatrocinadores);
   msg.lang='pt-BR';msg.rate=0.95;
   const vozes=window.speechSynthesis.getVoices();
   const voz=vozes.find(v=>v.lang.toLowerCase()==='pt-br');
