@@ -1303,7 +1303,7 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
 #reis-patrocinadores-texto,#reis-manchetes{background:#f3f6fa;border-radius:10px;padding:10px;line-height:1.5;overflow-wrap:anywhere}
 #reis-painel label{display:flex;gap:7px;align-items:center;margin:10px 0;font-size:13px}
 #reis-painel small{color:#627184}
-@media(max-width:600px){ #reis-assistente{right:10px;bottom:10px}#reis-abrir{padding:3px 7px;border-radius:50%;width:60px;height:60px;justify-content:center}#reis-abrir span{display:none}#reis-painel{bottom:68px;max-height:65vh}}
+@media(max-width:600px){ #reis-assistente{right:10px;bottom:10px}#reis-abrir{padding:3px 7px;border-radius:50%;width:60px;height:60px;justify-content:center}#reis-abrir{width:auto;max-width:calc(100vw - 24px);height:54px;padding:4px 12px 4px 4px;border-radius:30px;gap:5px}#reis-abrir svg{width:40px;height:46px}#reis-abrir span{display:block;font-size:11px;line-height:1.15;max-width:106px;text-align:left;white-space:normal}#reis-painel{bottom:68px;max-height:65vh}}
 @media(prefers-reduced-motion:no-preference){ #reis-abrir svg{animation:reis-flutuar 3s ease-in-out infinite}@keyframes reis-flutuar{50%{transform:translateY(-3px)}}}
 </style>
 <aside id="reis-assistente" aria-label="Assistente Reis Tech e Software">
