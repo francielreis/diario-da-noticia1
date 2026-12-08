@@ -1573,6 +1573,11 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
 <input id="senha" type="password" name="senha" autocomplete="current-password" required>
 <div class="admin-actions"><button class="admin-button red" type="submit">Entrar</button></div>
 </form>
+<div class="admin-actions"><button class="admin-button" type="button" onclick="runPasskey('login')">Entrar com biometria / passkey</button></div>
+<p class="admin-help">É necessário cadastrar uma passkey primeiro, no painel após entrar com senha. O celular pode usar rosto, digital ou PIN.</p>
+<p id="passkey-status" role="status" aria-live="polite"></p>
+<script>window.passkeyCsrfToken = {{ csrf_token() | tojson }};</script>
+<script src="{{ url_for('static', filename='js/passkeys.js') }}" defer></script>
 </section>
 {% endblock %}
 """,
@@ -1674,6 +1679,14 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
 {% block content %}
 <h1>Painel da redação</h1>
 <p class="admin-help">Gerencie notícias e patrocinadores do portal.</p>
+<section class="admin-box">
+<h2>Entrar com biometria no celular</h2>
+<p class="admin-help">Cadastre uma passkey neste aparelho para acessar o painel sem digitar a senha. O dispositivo poderá solicitar rosto, digital ou PIN.</p>
+<div class="admin-actions"><button class="admin-button" type="button" onclick="runPasskey('register')">Cadastrar este dispositivo</button></div>
+<p id="passkey-status" role="status" aria-live="polite"></p>
+<script>window.passkeyCsrfToken = {{ csrf_token() | tojson }};</script>
+<script src="{{ url_for('static', filename='js/passkeys.js') }}" defer></script>
+</section>
 <div class="admin-actions"><a class="admin-button red" href="{{ url_for('nova_noticia') }}">+ Nova notícia</a><a class="admin-button" href="{{ url_for('novo_patrocinador') }}">+ Novo patrocinador</a></div>
 <section class="admin-box">
 <h2>Notícias · {{ noticias|length }}</h2>
@@ -1729,6 +1742,10 @@ app.jinja_loader = DictLoader(TEMPLATES)
 @app.route('/portal.css')
 def portal_css():
     return Response(PORTAL_CSS, mimetype='text/css')
+
+
+from passkeys import install_passkeys
+install_passkeys(app, db)
 
 
 if __name__ == '__main__':

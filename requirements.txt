@@ -3,3 +3,4 @@ gunicorn
 Flask-SQLAlchemy
 psycopg[binary]
 cloudinary
+webauthn>=2.0,<3.0
