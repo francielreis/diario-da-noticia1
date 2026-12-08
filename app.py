@@ -1731,6 +1731,10 @@ def portal_css():
     return Response(PORTAL_CSS, mimetype='text/css')
 
 
+from passkeys import install_passkeys
+install_passkeys(app, db)
+
+
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
     app.run(host='0.0.0.0', port=port)
