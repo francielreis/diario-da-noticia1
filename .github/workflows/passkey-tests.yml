@@ -1,0 +1,43 @@
+name: Testar login biométrico (sem publicar)
+on:
+  push:
+    branches:
+      - feature/login-passkeys-webauthn
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: test-only-secret-not-for-production
+      ADMIN_USER: testadmin
+      ADMIN_PASSWORD: test-only-password
+      PASSKEY_ORIGIN: https://example.com
+      DATABASE_URL: sqlite:////tmp/diario-passkey-ci.sqlite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+      - name: Conferir sintaxe Python
+        run: python -m compileall -q app.py passkeys.py
+      - name: Verificar autenticação e proteção das rotas
+        run: |
+          python - <<'PY'
+          from app import app
+          client = app.test_client()
+          for path in ('/admin/passkeys/register/options', '/admin/passkeys/register/verify', '/admin/passkeys/revoke'):
+              response = client.post(path, json={})
+              assert response.status_code == 403, (path, response.status_code)
+          response = client.post('/admin/passkeys/login/options', json={})
+          assert response.status_code == 400, response.status_code
+          response = client.get('/admin')
+          assert response.status_code == 200
+          assert b'passkeys.js' in response.data
+          print('Testes iniciais de protecao e interface passaram.')
+          PY
