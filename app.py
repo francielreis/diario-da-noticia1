@@ -1312,6 +1312,14 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
  <span>Reis Tech e Software</span></button>
  <section id="reis-painel" hidden aria-label="Painel do assistente">
   <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>🤖 Reis Tech e Software</strong><button id="reis-fechar" type="button" aria-label="Fechar assistente" style="border:0;background:transparent;font-size:22px;cursor:pointer">×</button></div>
+  <div id="reis-chat" role="log" aria-live="polite" style="max-height:220px;overflow:auto;display:grid;gap:8px;margin:12px 0"><div style="background:#eef2f8;padding:10px;border-radius:12px">Olá! Pergunte sobre notícias, cidades, clima, horário ou patrocinadores.</div></div>
+  <form id="reis-chat-form" style="display:flex;gap:6px;margin-bottom:8px">
+   <input id="reis-pergunta" maxlength="200" required placeholder="Digite sua pergunta..." aria-label="Sua pergunta" style="min-width:0;flex:1;padding:10px;border:1px solid #cdd5df;border-radius:8px">
+   <button type="button" id="reis-mic" aria-label="Falar pergunta" style="padding:8px">🎙️</button>
+   <button type="submit" style="background:#bd1230;color:white;border:0;border-radius:8px;padding:8px">Enviar</button>
+  </form>
+  <label style="font-size:13px"><input type="checkbox" id="reis-chat-voz" checked> Ler respostas em voz alta</label>
+  <p style="font-size:12px">Assistente do portal: respostas baseadas em informações publicadas. O microfone depende do navegador.</p>
   <p id="reis-hora">Consultando horário...</p>
   <label for="reis-cidade">Previsão do tempo para:</label>
   <select id="reis-cidade" style="width:100%;padding:9px;border-radius:8px;border:1px solid #cdd5df">
@@ -1380,6 +1388,12 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
   }catch(e){alternativa();}
  }
  function abrir(){const abrindo=painel.hidden;painel.hidden=!abrindo;botao.setAttribute('aria-expanded',String(abrindo));if(abrindo){atualizarHora();carregarClima();falar('Olá! Eu sou o assistente Reis Tech e Software do Diário da Notícia. '+$('reis-hora').textContent+' Vou apresentar as notícias, o clima e nossos patrocinadores.');}else{pararVoz();}}
+ const chat=$('reis-chat'),campo=$('reis-pergunta');let consultando=false;
+ function mensagem(texto,usuario=false,links=[]){const item=document.createElement('div');item.style.cssText='padding:10px;border-radius:12px;overflow-wrap:anywhere;background:'+(usuario?'#dcece0':'#eef2f8');item.textContent=texto;for(const link of links){const a=document.createElement('a');a.href=link.url;a.textContent=link.titulo;a.style.cssText='display:block;margin-top:8px;color:#a30d28;text-decoration:underline';item.appendChild(a);}if(!usuario){const b=document.createElement('button');b.type='button';b.textContent='🔊 Ouvir';b.style.cssText='display:block;margin-top:8px';b.onclick=()=>falar(texto);item.appendChild(b);}chat.appendChild(item);while(chat.children.length>30)chat.firstElementChild.remove();chat.scrollTop=chat.scrollHeight;}
+ const normalizar=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ async function perguntar(){const q=campo.value.trim();if(!q||consultando)return;consultando=true;campo.value='';mensagem(q,true);let resposta='',links=[];try{const n=normalizar(q);if(/\b(hora|horas|horario)\b/.test(n)){resposta='Agora são '+hora()+' no Piauí.';}else if(/\b(clima|tempo|temperatura|previsao|chuva)\b/.test(n)){const cidades=Array.from($('reis-cidade').options);const c=cidades.find(x=>n.includes(normalizar(x.value)));if(c)$('reis-cidade').value=c.value;else if(/\bem\s+/.test(n)){resposta='Tenho previsão para Picos, Campo Grande do Piauí e Monsenhor Hipólito.';}if(!resposta){await carregarClima();resposta=climaTexto;}}else if(/patrocinador|patrocinio|anunciante/.test(n)){resposta=patTexto;}else if(/^(oi|ola|bom dia|boa tarde|boa noite)[!. ]*$/.test(n)){resposta='Olá! Sou o assistente Reis Tech e Software. Como posso ajudar?';}else{const r=await fetch('/api/assistente?q='+encodeURIComponent(q),{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();resposta=d.resposta;links=d.links||[];}}catch(e){resposta='Não consegui consultar o portal agora. Tente novamente.';}finally{consultando=false;}mensagem(resposta,false,links);if($('reis-chat-voz').checked)falar(resposta);}
+ $('reis-chat-form').addEventListener('submit',e=>{e.preventDefault();perguntar();});
+ $('reis-mic').addEventListener('click',()=>{const Reconhecimento=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Reconhecimento){mensagem('O microfone não é compatível com este navegador. Você pode digitar sua pergunta.');return;}try{const rec=new Reconhecimento();rec.lang='pt-BR';rec.onresult=e=>{campo.value=e.results[0][0].transcript.slice(0,200);perguntar();};rec.onerror=()=>mensagem('Não consegui acessar o microfone. Verifique a permissão ou digite sua pergunta.');rec.start();}catch(e){mensagem('Microfone indisponível. Digite sua pergunta.');}});
  botao.addEventListener('click',abrir);
  $('reis-fechar').addEventListener('click',()=>{painel.hidden=true;botao.setAttribute('aria-expanded','false');pararVoz();});
  $('reis-cidade').addEventListener('change',carregarClima);
@@ -1780,6 +1794,32 @@ def api_voz():
         return jsonify(erro='Áudio temporariamente indisponível'), 503
     finally:
         _voz_slots.release()
+
+import re
+import unicodedata
+
+@app.get('/api/assistente')
+def api_assistente():
+    pergunta = request.args.get('q', '').strip()
+    if not pergunta or len(pergunta) > 200:
+        return jsonify(resposta='Digite uma pergunta de até 200 caracteres.', links=[]), 400
+    normal = ''.join(c for c in unicodedata.normalize('NFD', pergunta.lower()) if not unicodedata.combining(c))
+    gerais = {'quais','qual','sao','sobre','noticias','noticia','ultimas','ultima','mais','recentes','recente','hoje','portal','me','mostre','fale','tem','aconteceu','acontecendo','esta','estao','que','como','onde','para','uma','das','dos','com','diario','noticia','por','favor','quero','saber'}
+    termos = [t for t in re.findall(r'[^\W_]+', pergunta.lower()) if len(t)>2 and ''.join(c for c in unicodedata.normalize('NFD',t) if not unicodedata.combining(c)) not in gerais][:8]
+    stmt = db.select(Noticia)
+    if termos:
+        filtros = []
+        for termo in termos:
+            padrao = '%' + termo + '%'
+            filtros.append(or_(Noticia.titulo.ilike(padrao), Noticia.categoria.ilike(padrao), Noticia.resumo.ilike(padrao)))
+        from sqlalchemy import and_
+        stmt = stmt.where(and_(*filtros))
+    elif not re.search(r'noticia|manchete|novidade|acontece', normal):
+        return jsonify(resposta='Posso consultar notícias publicadas, cidades, horário, previsão do tempo e patrocinadores. Faça uma pergunta sobre o portal.', links=[])
+    noticias = db.session.scalars(stmt.order_by(Noticia.data_publicacao.desc(), Noticia.id.desc()).limit(3)).all()
+    if not noticias:
+        return jsonify(resposta='Não encontrei notícias publicadas para essa pergunta. Tente o nome da cidade ou uma palavra-chave.', links=[])
+    return jsonify(resposta='Encontrei estas notícias no Diário da Notícia: ' + '. '.join(n.titulo for n in noticias) + '.', links=[{'titulo':n.titulo,'url':url_for('noticia',id=n.id)} for n in noticias])
 
 from passkeys import install_passkeys
 install_passkeys(app, db)
