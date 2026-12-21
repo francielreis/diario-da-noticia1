@@ -1306,9 +1306,21 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
 @media(max-width:600px){ #reis-assistente{right:10px;bottom:10px}#reis-abrir{padding:3px 7px;border-radius:50%;width:60px;height:60px;justify-content:center}#reis-abrir{width:auto;max-width:calc(100vw - 24px);height:54px;padding:4px 12px 4px 4px;border-radius:30px;gap:5px}#reis-abrir svg{width:40px;height:46px}#reis-abrir span{display:block;font-size:11px;line-height:1.15;max-width:106px;text-align:left;white-space:normal}#reis-painel{bottom:68px;max-height:65vh}}
 @media(prefers-reduced-motion:no-preference){ #reis-abrir svg{animation:reis-flutuar 3s ease-in-out infinite}@keyframes reis-flutuar{50%{transform:translateY(-3px)}}}
 </style>
+<style>
+#reis-abrir svg {transform-origin:50% 85%;}
+#reis-abrir .reis-mouth {transform-box:fill-box;transform-origin:center;}
+#reis-abrir.reis-speaking svg {animation:reis-bob .75s ease-in-out infinite;}
+#reis-abrir.reis-speaking .reis-mouth {animation:reis-mouth .24s ease-in-out infinite alternate;}
+#reis-abrir.reis-speaking .reis-eyes {animation:reis-glow .8s ease-in-out infinite alternate;}
+#reis-abrir.reis-speaking {box-shadow:0 0 0 3px #38bdf8,0 5px 22px #0005;}
+@keyframes reis-bob {0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+@keyframes reis-mouth {from{transform:scaleY(.55)}to{transform:scaleY(1.65)}}
+@keyframes reis-glow {from{opacity:.65}to{opacity:1;filter:drop-shadow(0 0 3px #4de1ff)}}
+@media(prefers-reduced-motion:reduce){#reis-abrir.reis-speaking svg,#reis-abrir.reis-speaking .reis-mouth,#reis-abrir.reis-speaking .reis-eyes{animation:none}}
+</style>
 <aside id="reis-assistente" aria-label="Assistente Reis Tech e Software">
  <button type="button" id="reis-abrir" aria-expanded="false" aria-controls="reis-painel" aria-label="Abrir assistente Reis Tech e Software">
- <svg viewBox="0 0 80 92" role="img" aria-label="Mascote robótico azul e branco"><path d="M40 11V3" stroke="#38bdf8" stroke-width="4"/><circle cx="40" cy="3" r="3" fill="#38bdf8"/><rect x="11" y="12" width="58" height="54" rx="23" fill="#f5f8ff" stroke="#3b82f6" stroke-width="3"/><rect x="18" y="20" width="44" height="37" rx="15" fill="#071b38"/><path d="M25 36q6-8 12 0M43 36q6-8 12 0" stroke="#4de1ff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M31 45q9 8 18 0" stroke="#4de1ff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="4" y="30" width="8" height="19" rx="4" fill="#168aff"/><rect x="68" y="30" width="8" height="19" rx="4" fill="#168aff"/><path d="M22 68h36l10 21H12z" fill="#edf5ff" stroke="#3b82f6" stroke-width="3"/><path d="M30 77h20" stroke="#168aff" stroke-width="3"/></svg>
+ <svg viewBox="0 0 80 92" role="img" aria-label="Mascote robótico azul e branco"><path d="M40 11V3" stroke="#38bdf8" stroke-width="4"/><circle cx="40" cy="3" r="3" fill="#38bdf8"/><rect x="11" y="12" width="58" height="54" rx="23" fill="#f5f8ff" stroke="#3b82f6" stroke-width="3"/><rect x="18" y="20" width="44" height="37" rx="15" fill="#071b38"/><path class="reis-eyes" d="M25 36q6-8 12 0M43 36q6-8 12 0" stroke="#4de1ff" stroke-width="4" fill="none" stroke-linecap="round"/><path class="reis-mouth" d="M31 45q9 8 18 0" stroke="#4de1ff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="4" y="30" width="8" height="19" rx="4" fill="#168aff"/><rect x="68" y="30" width="8" height="19" rx="4" fill="#168aff"/><path d="M22 68h36l10 21H12z" fill="#edf5ff" stroke="#3b82f6" stroke-width="3"/><path d="M30 77h20" stroke="#168aff" stroke-width="3"/></svg>
  <span>Reis Tech e Software</span></button>
  <section id="reis-painel" hidden aria-label="Painel do assistente">
   <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>🤖 Reis Tech e Software</strong><button id="reis-fechar" type="button" aria-label="Fechar assistente" style="border:0;background:transparent;font-size:22px;cursor:pointer">×</button></div>
@@ -1369,21 +1381,24 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
   }catch(e){climaTexto='Previsão temporariamente indisponível para '+cidade+'.';$('reis-clima').textContent=climaTexto;}
  }
  const audio=new Audio();let pedido=0;
- function pararVoz(){pedido++;audio.pause();audio.removeAttribute('src');audio.load();if('speechSynthesis' in window)speechSynthesis.cancel();botao.style.boxShadow='';}
+ function animar(falando){botao.classList.toggle('reis-speaking',falando);}
+ function pararVoz(){animar(false);pedido++;audio.pause();audio.removeAttribute('src');audio.load();if('speechSynthesis' in window)speechSynthesis.cancel();botao.style.boxShadow='';}
  function falar(texto){
   pararVoz();const atual=pedido;
-  function alternativa(){if(atual!==pedido)return;status.textContent='Carregando áudio do servidor...';audio.src='/api/voz?texto='+encodeURIComponent(texto.slice(0,1200));audio.play().catch(()=>{if(atual===pedido)status.textContent='Áudio indisponível. Toque novamente ou tente no Chrome.';});}
-  audio.onplaying=()=>{if(atual===pedido)status.textContent='🔊 Reproduzindo áudio.';};
-  audio.onended=()=>{if(atual===pedido)status.textContent='Áudio concluído.';};
-  audio.onerror=()=>{if(atual===pedido)status.textContent='Não foi possível carregar o áudio. Tente novamente.';};
+  function alternativa(){if(atual!==pedido)return;animar(false);status.textContent='Carregando áudio do servidor...';audio.src='/api/voz?texto='+encodeURIComponent(texto.slice(0,1200));audio.play().catch(()=>{if(atual===pedido)status.textContent='Áudio indisponível. Toque novamente ou tente no Chrome.';});}
+  audio.onplaying=()=>{if(atual===pedido){animar(true);status.textContent='🔊 Reproduzindo áudio.';}};
+  audio.onpause=audio.onwaiting=()=>{if(atual===pedido)animar(false);};
+  audio.onended=()=>{if(atual===pedido){animar(false);status.textContent='Áudio concluído.';}};
+  audio.onerror=()=>{if(atual===pedido){animar(false);status.textContent='Não foi possível carregar o áudio. Tente novamente.';}};
   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)||/Instagram|FBAN|FBAV/i.test(navigator.userAgent)){alternativa();return;}
   try{const voz=new SpeechSynthesisUtterance(texto);voz.lang='pt-BR';voz.rate=0.95;
   const disponivel=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()==='pt-br');
   if(disponivel)voz.voice=disponivel;
   let iniciou=false;let fallback=false;
   const tentar=()=>{if(atual!==pedido||fallback)return;fallback=true;speechSynthesis.cancel();alternativa();};
-  voz.onstart=()=>{if(atual!==pedido||fallback)return;iniciou=true;status.textContent='🔊 Reproduzindo áudio.';};
-  voz.onend=()=>{if(atual===pedido&&!fallback)status.textContent='Áudio concluído.';};
+  voz.onstart=()=>{if(atual!==pedido||fallback)return;iniciou=true;animar(true);status.textContent='🔊 Reproduzindo áudio.';};
+  voz.onend=()=>{if(atual===pedido&&!fallback){animar(false);status.textContent='Áudio concluído.';}};
+  voz.onpause=()=>{if(atual===pedido&&!fallback)animar(false);};voz.onresume=()=>{if(atual===pedido&&!fallback)animar(true);};
   voz.onerror=tentar;speechSynthesis.speak(voz);setTimeout(()=>{if(!iniciou)tentar();},2500);
   }catch(e){alternativa();}
  }
