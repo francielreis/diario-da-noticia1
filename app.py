@@ -1313,6 +1313,11 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
 #reis-abrir.reis-speaking .reis-mouth {animation:reis-mouth .24s ease-in-out infinite alternate;}
 #reis-abrir.reis-speaking .reis-eyes {animation:reis-glow .8s ease-in-out infinite alternate;}
 #reis-abrir.reis-speaking {box-shadow:0 0 0 3px #38bdf8,0 5px 22px #0005;}
+#reis-abrir .reis-arm{transform-box:fill-box;transform-origin:top center}
+#reis-abrir.reis-speaking .reis-arm{animation:reis-wave .8s ease-in-out infinite alternate}
+#reis-abrir.reis-speaking .reis-arm-right{animation-direction:alternate-reverse}
+@keyframes reis-wave{from{transform:rotate(-12deg)}to{transform:rotate(18deg)}}
+@media(prefers-reduced-motion:reduce){#reis-abrir.reis-speaking .reis-arm{animation:none}}
 @keyframes reis-bob {0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
 @keyframes reis-mouth {from{transform:scaleY(.55)}to{transform:scaleY(1.65)}}
 @keyframes reis-glow {from{opacity:.65}to{opacity:1;filter:drop-shadow(0 0 3px #4de1ff)}}
@@ -1320,7 +1325,7 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
 </style>
 <aside id="reis-assistente" aria-label="Assistente Reis Tech e Software">
  <button type="button" id="reis-abrir" aria-expanded="false" aria-controls="reis-painel" aria-label="Abrir assistente Reis Tech e Software">
- <svg viewBox="0 0 80 92" role="img" aria-label="Mascote robótico azul e branco"><path d="M40 11V3" stroke="#38bdf8" stroke-width="4"/><circle cx="40" cy="3" r="3" fill="#38bdf8"/><rect x="11" y="12" width="58" height="54" rx="23" fill="#f5f8ff" stroke="#3b82f6" stroke-width="3"/><rect x="18" y="20" width="44" height="37" rx="15" fill="#071b38"/><path class="reis-eyes" d="M25 36q6-8 12 0M43 36q6-8 12 0" stroke="#4de1ff" stroke-width="4" fill="none" stroke-linecap="round"/><path class="reis-mouth" d="M31 45q9 8 18 0" stroke="#4de1ff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="4" y="30" width="8" height="19" rx="4" fill="#168aff"/><rect x="68" y="30" width="8" height="19" rx="4" fill="#168aff"/><path d="M22 68h36l10 21H12z" fill="#edf5ff" stroke="#3b82f6" stroke-width="3"/><path d="M30 77h20" stroke="#168aff" stroke-width="3"/></svg>
+ <svg viewBox="0 0 80 92" role="img" aria-label="Mascote robótico azul e branco"><path d="M40 11V3" stroke="#38bdf8" stroke-width="4"/><circle cx="40" cy="3" r="3" fill="#38bdf8"/><defs><linearGradient id="reis-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#cbdcf8"/><stop offset="1" stop-color="#7798c9"/></linearGradient></defs><rect class="reis-head" x="11" y="12" width="58" height="54" rx="23" fill="url(#reis-metal)" stroke="#3b82f6" stroke-width="3"/><rect x="18" y="20" width="44" height="37" rx="15" fill="#071b38"/><path class="reis-eyes" d="M25 36q6-8 12 0M43 36q6-8 12 0" stroke="#4de1ff" stroke-width="4" fill="none" stroke-linecap="round"/><path class="reis-mouth" d="M31 45q9 8 18 0" stroke="#4de1ff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="4" y="30" width="8" height="19" rx="4" fill="#168aff"/><rect x="68" y="30" width="8" height="19" rx="4" fill="#168aff"/><path d="M22 68h36l10 21H12z" fill="#edf5ff" stroke="#3b82f6" stroke-width="3"/><path class="reis-arm reis-arm-left" d="M19 70L8 82" stroke="#168aff" stroke-width="6" stroke-linecap="round"/><path class="reis-arm reis-arm-right" d="M61 70L72 82" stroke="#168aff" stroke-width="6" stroke-linecap="round"/><path d="M30 77h20" stroke="#168aff" stroke-width="3"/></svg>
  <span>Reis Tech e Software</span></button>
  <section id="reis-painel" hidden aria-label="Painel do assistente">
   <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>🤖 Reis Tech e Software</strong><button id="reis-fechar" type="button" aria-label="Fechar assistente" style="border:0;background:transparent;font-size:22px;cursor:pointer">×</button></div>
@@ -1330,6 +1335,7 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
    <button type="button" id="reis-mic" aria-label="Falar pergunta" style="padding:8px">🎙️</button>
    <button type="submit" style="background:#bd1230;color:white;border:0;border-radius:8px;padding:8px">Enviar</button>
   </form>
+  <button type="button" id="reis-continuo" aria-pressed="false" style="margin:6px 0;padding:8px;border-radius:8px">🎙️ Conversa contínua</button>
   <label style="font-size:13px"><input type="checkbox" id="reis-chat-voz" checked> Ler respostas em voz alta</label>
   <p style="font-size:12px">Assistente do portal: respostas baseadas em informações publicadas. O microfone depende do navegador.</p>
   <p id="reis-hora">Consultando horário...</p>
@@ -1388,7 +1394,7 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
   function alternativa(){if(atual!==pedido)return;animar(false);status.textContent='Carregando áudio do servidor...';audio.src='/api/voz?texto='+encodeURIComponent(texto.slice(0,1200));audio.play().catch(()=>{if(atual===pedido)status.textContent='Áudio indisponível. Toque novamente ou tente no Chrome.';});}
   audio.onplaying=()=>{if(atual===pedido){animar(true);status.textContent='🔊 Reproduzindo áudio.';}};
   audio.onpause=audio.onwaiting=()=>{if(atual===pedido)animar(false);};
-  audio.onended=()=>{if(atual===pedido){animar(false);status.textContent='Áudio concluído.';}};
+  audio.onended=()=>{if(atual===pedido){animar(false);status.textContent='Áudio concluído.';continuarConversa();}};
   audio.onerror=()=>{if(atual===pedido){animar(false);status.textContent='Não foi possível carregar o áudio. Tente novamente.';}};
   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)||/Instagram|FBAN|FBAV/i.test(navigator.userAgent)){alternativa();return;}
   try{const voz=new SpeechSynthesisUtterance(texto);voz.lang='pt-BR';voz.rate=0.95;
@@ -1397,25 +1403,30 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
   let iniciou=false;let fallback=false;
   const tentar=()=>{if(atual!==pedido||fallback)return;fallback=true;speechSynthesis.cancel();alternativa();};
   voz.onstart=()=>{if(atual!==pedido||fallback)return;iniciou=true;animar(true);status.textContent='🔊 Reproduzindo áudio.';};
-  voz.onend=()=>{if(atual===pedido&&!fallback){animar(false);status.textContent='Áudio concluído.';}};
+  voz.onend=()=>{if(atual===pedido&&!fallback){animar(false);status.textContent='Áudio concluído.';continuarConversa();}};
   voz.onpause=()=>{if(atual===pedido&&!fallback)animar(false);};voz.onresume=()=>{if(atual===pedido&&!fallback)animar(true);};
   voz.onerror=tentar;speechSynthesis.speak(voz);setTimeout(()=>{if(!iniciou)tentar();},2500);
   }catch(e){alternativa();}
  }
- function abrir(){const abrindo=painel.hidden;painel.hidden=!abrindo;botao.setAttribute('aria-expanded',String(abrindo));if(abrindo){atualizarHora();carregarClima();falar('Olá! Eu sou o assistente Reis Tech e Software do Diário da Notícia. '+$('reis-hora').textContent+' Vou apresentar as notícias, o clima e nossos patrocinadores.');}else{pararVoz();}}
+ function abrir(){const abrindo=painel.hidden;painel.hidden=!abrindo;botao.setAttribute('aria-expanded',String(abrindo));if(abrindo){atualizarHora();carregarClima();falar('Olá! Eu sou o assistente Reis Tech e Software do Diário da Notícia. '+$('reis-hora').textContent+' Vou apresentar as notícias, o clima e nossos patrocinadores.');}else{desligarConversa();pararVoz();}}
  const chat=$('reis-chat'),campo=$('reis-pergunta');let consultando=false;
  function mensagem(texto,usuario=false,links=[]){const item=document.createElement('div');item.style.cssText='padding:10px;border-radius:12px;overflow-wrap:anywhere;background:'+(usuario?'#dcece0':'#eef2f8');item.textContent=texto;for(const link of links){const a=document.createElement('a');a.href=link.url;a.textContent=link.titulo;a.style.cssText='display:block;margin-top:8px;color:#a30d28;text-decoration:underline';item.appendChild(a);}if(!usuario){const b=document.createElement('button');b.type='button';b.textContent='🔊 Ouvir';b.style.cssText='display:block;margin-top:8px';b.onclick=()=>falar(texto);item.appendChild(b);}chat.appendChild(item);while(chat.children.length>30)chat.firstElementChild.remove();chat.scrollTop=chat.scrollHeight;}
  const normalizar=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- async function perguntar(){const q=campo.value.trim();if(!q||consultando)return;consultando=true;campo.value='';mensagem(q,true);let resposta='',links=[];try{const n=normalizar(q);if(/\b(hora|horas|horario)\b/.test(n)){resposta='Agora são '+hora()+' no Piauí.';}else if(/\b(clima|tempo|temperatura|previsao|chuva)\b/.test(n)){const cidades=Array.from($('reis-cidade').options);const c=cidades.find(x=>n.includes(normalizar(x.value)));if(c)$('reis-cidade').value=c.value;else if(/\bem\s+/.test(n)){resposta='Tenho previsão para Picos, Campo Grande do Piauí e Monsenhor Hipólito.';}if(!resposta){await carregarClima();resposta=climaTexto;}}else if(/patrocinador|patrocinio|anunciante/.test(n)){resposta=patTexto;}else if(/^(oi|ola|bom dia|boa tarde|boa noite)[!. ]*$/.test(n)){resposta='Olá! Sou o assistente Reis Tech e Software. Como posso ajudar?';}else{const r=await fetch('/api/assistente?q='+encodeURIComponent(q),{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();resposta=d.resposta;links=d.links||[];}}catch(e){resposta='Não consegui consultar o portal agora. Tente novamente.';}finally{consultando=false;}mensagem(resposta,false,links);if($('reis-chat-voz').checked)falar(resposta);}
+ async function perguntar(){const q=campo.value.trim();if(!q||consultando)return;consultando=true;campo.value='';mensagem(q,true);let resposta='',links=[];try{const n=normalizar(q);if(/\b(hora|horas|horario)\b/.test(n)){resposta='Agora são '+hora()+' no Piauí.';}else if(/\b(clima|tempo|temperatura|previsao|chuva)\b/.test(n)){const cidades=Array.from($('reis-cidade').options);const c=cidades.find(x=>n.includes(normalizar(x.value)));if(c)$('reis-cidade').value=c.value;else if(/\bem\s+/.test(n)){resposta='Tenho previsão para Picos, Campo Grande do Piauí e Monsenhor Hipólito.';}if(!resposta){await carregarClima();resposta=climaTexto;}}else if(/patrocinador|patrocinio|anunciante/.test(n)){resposta=patTexto;}else if(/^(oi|ola|bom dia|boa tarde|boa noite)[!. ]*$/.test(n)){resposta='Olá! Sou o assistente Reis Tech e Software. Como posso ajudar?';}else{const r=await fetch('/api/assistente?q='+encodeURIComponent(q),{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();resposta=d.resposta;links=d.links||[];}}catch(e){resposta='Não consegui consultar o portal agora. Tente novamente.';}finally{consultando=false;}mensagem(resposta,false,links);if($('reis-chat-voz').checked)falar(resposta);else continuarConversa();}
  $('reis-chat-form').addEventListener('submit',e=>{e.preventDefault();perguntar();});
- $('reis-mic').addEventListener('click',()=>{const Reconhecimento=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Reconhecimento){mensagem('O microfone não é compatível com este navegador. Você pode digitar sua pergunta.');return;}try{const rec=new Reconhecimento();rec.lang='pt-BR';rec.onresult=e=>{campo.value=e.results[0][0].transcript.slice(0,200);perguntar();};rec.onerror=()=>mensagem('Não consegui acessar o microfone. Verifique a permissão ou digite sua pergunta.');rec.start();}catch(e){mensagem('Microfone indisponível. Digite sua pergunta.');}});
+ let conversa=false,rec=null,retomar=null;
+ function desligarConversa(){conversa=false;clearTimeout(retomar);$('reis-continuo').textContent='🎙️ Conversa contínua';$('reis-continuo').setAttribute('aria-pressed','false');if(rec){try{rec.abort();}catch(e){}}}
+ function escutar(){if(rec||painel.hidden)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){desligarConversa();mensagem('Reconhecimento de voz indisponível neste navegador. Digite sua pergunta.');return;}pararVoz();try{const atual=new R();rec=atual;atual.lang='pt-BR';let recebeu=false;atual.onresult=e=>{recebeu=true;campo.value=e.results[0][0].transcript.slice(0,200);perguntar();};atual.onerror=()=>{desligarConversa();mensagem('Microfone indisponível ou sem permissão. Digite sua pergunta.');};atual.onend=()=>{rec=null;if(conversa&&!recebeu)desligarConversa();};atual.start();}catch(e){rec=null;desligarConversa();mensagem('Não foi possível iniciar o microfone.');}}
+ function continuarConversa(){if(conversa&&!painel.hidden){clearTimeout(retomar);retomar=setTimeout(()=>{if(conversa&&!consultando&&!rec&&!painel.hidden)escutar();},650);}}
+ $('reis-mic').addEventListener('click',()=>{desligarConversa();escutar();});
+ $('reis-continuo').addEventListener('click',()=>{if(conversa){desligarConversa();pararVoz();return;}conversa=true;$('reis-chat-voz').checked=true;$('reis-continuo').textContent='■ Encerrar conversa';$('reis-continuo').setAttribute('aria-pressed','true');escutar();});
  botao.addEventListener('click',abrir);
- $('reis-fechar').addEventListener('click',()=>{painel.hidden=true;botao.setAttribute('aria-expanded','false');pararVoz();});
+ $('reis-fechar').addEventListener('click',()=>{painel.hidden=true;botao.setAttribute('aria-expanded','false');desligarConversa();pararVoz();});
  $('reis-cidade').addEventListener('change',carregarClima);
  $('reis-falar').addEventListener('click',()=>{atualizarHora();falar('Olá! Sou o assistente Reis Tech e Software do Diário da Notícia. '+$('reis-hora').textContent+' '+climaTexto+' '+patTexto+' '+noticiasTexto);});
  $('reis-patrocinadores-falar').addEventListener('click',()=>falar(patTexto));
  $('reis-noticias-falar').addEventListener('click',()=>falar(noticiasTexto));
- $('reis-parar').addEventListener('click',()=>{pararVoz();status.textContent='Áudio interrompido.';botao.style.boxShadow='';});
+ $('reis-parar').addEventListener('click',()=>{desligarConversa();pararVoz();status.textContent='Áudio interrompido.';botao.style.boxShadow='';});
  let anunciado=false;
  function anunciar(){if(anunciado||!$('reis-auto-patrocinadores').checked||!patrocinadoresAtivos.length)return;anunciado=true;status.textContent='Seção de patrocinadores alcançada. Solicitando reprodução de voz.';falar(patTexto);}
  const secao=$('patrocinadores');
@@ -1424,7 +1435,7 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
   status.textContent=$('reis-auto-patrocinadores').checked?'Anúncios ativados para esta visita. Desça até os patrocinadores.':'Anúncios automáticos desativados.';
   if(secao&&$('reis-auto-patrocinadores').checked){const r=secao.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)anunciar();}
  });
- window.addEventListener('pagehide',pararVoz);
+ window.addEventListener('pagehide',()=>{desligarConversa();pararVoz();});
  atualizarHora();setInterval(atualizarHora,60000);
 })();
 </script>
