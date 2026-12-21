@@ -1317,11 +1317,11 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
 #reis-abrir.reis-speaking .reis-arm{animation:reis-wave .8s ease-in-out infinite alternate}
 #reis-abrir.reis-speaking .reis-arm-right{animation-direction:alternate-reverse}
 @keyframes reis-wave{from{transform:rotate(-12deg)}to{transform:rotate(18deg)}}
-@media(prefers-reduced-motion:reduce){#reis-abrir.reis-speaking .reis-arm{animation:none}}
+@media(prefers-reduced-motion:reduce){ #reis-abrir.reis-speaking .reis-arm{animation:none}}
 @keyframes reis-bob {0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
 @keyframes reis-mouth {from{transform:scaleY(.55)}to{transform:scaleY(1.65)}}
 @keyframes reis-glow {from{opacity:.65}to{opacity:1;filter:drop-shadow(0 0 3px #4de1ff)}}
-@media(prefers-reduced-motion:reduce){#reis-abrir.reis-speaking svg,#reis-abrir.reis-speaking .reis-mouth,#reis-abrir.reis-speaking .reis-eyes{animation:none}}
+@media(prefers-reduced-motion:reduce){ #reis-abrir.reis-speaking svg,#reis-abrir.reis-speaking .reis-mouth,#reis-abrir.reis-speaking .reis-eyes{animation:none}}
 </style>
 <aside id="reis-assistente" aria-label="Assistente Reis Tech e Software">
  <button type="button" id="reis-abrir" aria-expanded="false" aria-controls="reis-painel" aria-label="Abrir assistente Reis Tech e Software">
