@@ -1330,7 +1330,7 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
    <button type="button" id="reis-noticias-falar">📰 Notícias</button>
    <button type="button" id="reis-parar">■ Parar</button>
   </div>
-  <small>Voz do dispositivo, sem cobrança de API de voz. Temperaturas e manchetes consultadas no portal.</small>
+  <small>Voz do dispositivo ou áudio alternativo gratuito. Temperaturas e manchetes consultadas no portal.</small>
  </section>
 </aside>
 <script>
@@ -1360,25 +1360,33 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
    $('reis-clima').textContent=climaTexto;
   }catch(e){climaTexto='Previsão temporariamente indisponível para '+cidade+'.';$('reis-clima').textContent=climaTexto;}
  }
+ const audio=new Audio();let pedido=0;
+ function pararVoz(){pedido++;audio.pause();audio.removeAttribute('src');audio.load();if('speechSynthesis' in window)speechSynthesis.cancel();botao.style.boxShadow='';}
  function falar(texto){
-  if(!('speechSynthesis' in window)){status.textContent='Este navegador não oferece leitura em voz.';return;}
-  speechSynthesis.cancel();
-  const voz=new SpeechSynthesisUtterance(texto);voz.lang='pt-BR';voz.rate=0.95;
+  pararVoz();const atual=pedido;
+  function alternativa(){if(atual!==pedido)return;status.textContent='Carregando áudio do servidor...';audio.src='/api/voz?texto='+encodeURIComponent(texto.slice(0,1200));audio.play().catch(()=>{if(atual===pedido)status.textContent='Áudio indisponível. Toque novamente ou tente no Chrome.';});}
+  audio.onplaying=()=>{if(atual===pedido)status.textContent='🔊 Reproduzindo áudio.';};
+  audio.onended=()=>{if(atual===pedido)status.textContent='Áudio concluído.';};
+  audio.onerror=()=>{if(atual===pedido)status.textContent='Não foi possível carregar o áudio. Tente novamente.';};
+  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)||/Instagram|FBAN|FBAV/i.test(navigator.userAgent)){alternativa();return;}
+  try{const voz=new SpeechSynthesisUtterance(texto);voz.lang='pt-BR';voz.rate=0.95;
   const disponivel=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()==='pt-br');
   if(disponivel)voz.voice=disponivel;
-  voz.onstart=()=>{status.textContent='🔊 Reproduzindo áudio.';botao.style.boxShadow='0 0 0 4px #38bdf8,0 5px 22px #0005';};
-  voz.onend=()=>{status.textContent='Áudio concluído.';botao.style.boxShadow='';};
-  voz.onerror=()=>{status.textContent='O navegador bloqueou o áudio. Toque em Ouvir boletim.';botao.style.boxShadow='';};
-  speechSynthesis.speak(voz);
+  let iniciou=false;let fallback=false;
+  const tentar=()=>{if(atual!==pedido||fallback)return;fallback=true;speechSynthesis.cancel();alternativa();};
+  voz.onstart=()=>{if(atual!==pedido||fallback)return;iniciou=true;status.textContent='🔊 Reproduzindo áudio.';};
+  voz.onend=()=>{if(atual===pedido&&!fallback)status.textContent='Áudio concluído.';};
+  voz.onerror=tentar;speechSynthesis.speak(voz);setTimeout(()=>{if(!iniciou)tentar();},2500);
+  }catch(e){alternativa();}
  }
- function abrir(){const abrindo=painel.hidden;painel.hidden=!abrindo;botao.setAttribute('aria-expanded',String(abrindo));if(abrindo){atualizarHora();carregarClima();falar('Olá! Eu sou o assistente Reis Tech e Software do Diário da Notícia. '+$('reis-hora').textContent+' Vou apresentar as notícias, o clima e nossos patrocinadores.');}else{if('speechSynthesis' in window)speechSynthesis.cancel();}}
+ function abrir(){const abrindo=painel.hidden;painel.hidden=!abrindo;botao.setAttribute('aria-expanded',String(abrindo));if(abrindo){atualizarHora();carregarClima();falar('Olá! Eu sou o assistente Reis Tech e Software do Diário da Notícia. '+$('reis-hora').textContent+' Vou apresentar as notícias, o clima e nossos patrocinadores.');}else{pararVoz();}}
  botao.addEventListener('click',abrir);
- $('reis-fechar').addEventListener('click',()=>{painel.hidden=true;botao.setAttribute('aria-expanded','false');});
+ $('reis-fechar').addEventListener('click',()=>{painel.hidden=true;botao.setAttribute('aria-expanded','false');pararVoz();});
  $('reis-cidade').addEventListener('change',carregarClima);
- $('reis-falar').addEventListener('click',()=>{atualizarHora();falar('Olá! Sou o assistente Reis Tech e Software do Diário da Notícia. '+$('reis-hora').textContent+' '+climaTexto+' '+patTexto);});
+ $('reis-falar').addEventListener('click',()=>{atualizarHora();falar('Olá! Sou o assistente Reis Tech e Software do Diário da Notícia. '+$('reis-hora').textContent+' '+climaTexto+' '+patTexto+' '+noticiasTexto);});
  $('reis-patrocinadores-falar').addEventListener('click',()=>falar(patTexto));
  $('reis-noticias-falar').addEventListener('click',()=>falar(noticiasTexto));
- $('reis-parar').addEventListener('click',()=>{if('speechSynthesis' in window)speechSynthesis.cancel();status.textContent='Áudio interrompido.';botao.style.boxShadow='';});
+ $('reis-parar').addEventListener('click',()=>{pararVoz();status.textContent='Áudio interrompido.';botao.style.boxShadow='';});
  let anunciado=false;
  function anunciar(){if(anunciado||!$('reis-auto-patrocinadores').checked||!patrocinadoresAtivos.length)return;anunciado=true;status.textContent='Seção de patrocinadores alcançada. Solicitando reprodução de voz.';falar(patTexto);}
  const secao=$('patrocinadores');
@@ -1387,7 +1395,7 @@ document.querySelectorAll('[data-carousel]').forEach(function(area){
   status.textContent=$('reis-auto-patrocinadores').checked?'Anúncios ativados para esta visita. Desça até os patrocinadores.':'Anúncios automáticos desativados.';
   if(secao&&$('reis-auto-patrocinadores').checked){const r=secao.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)anunciar();}
  });
- window.addEventListener('pagehide',()=>{if('speechSynthesis' in window)speechSynthesis.cancel();});
+ window.addEventListener('pagehide',pararVoz);
  atualizarHora();setInterval(atualizarHora,60000);
 })();
 </script>
@@ -1743,6 +1751,35 @@ app.jinja_loader = DictLoader(TEMPLATES)
 def portal_css():
     return Response(PORTAL_CSS, mimetype='text/css')
 
+
+# Audio fallback: bounded input, cache and concurrency limit.
+from io import BytesIO
+from functools import lru_cache
+from threading import BoundedSemaphore
+from gtts import gTTS
+
+_voz_slots = BoundedSemaphore(2)
+
+@lru_cache(maxsize=32)
+def _gerar_voz(texto):
+    buffer = BytesIO()
+    gTTS(text=texto, lang='pt', tld='com.br', timeout=(4, 8)).write_to_fp(buffer)
+    return buffer.getvalue()
+
+@app.get('/api/voz')
+def api_voz():
+    texto = request.args.get('texto', '').strip()
+    if not texto or len(texto) > 1200:
+        return jsonify(erro='Texto inválido'), 400
+    if not _voz_slots.acquire(blocking=False):
+        return jsonify(erro='Áudio ocupado'), 429
+    try:
+        return Response(_gerar_voz(texto), mimetype='audio/mpeg',
+                        headers={'Cache-Control': 'private, max-age=300'})
+    except Exception:
+        return jsonify(erro='Áudio temporariamente indisponível'), 503
+    finally:
+        _voz_slots.release()
 
 from passkeys import install_passkeys
 install_passkeys(app, db)
