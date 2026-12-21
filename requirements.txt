@@ -4,3 +4,4 @@ Flask-SQLAlchemy
 psycopg[binary]
 cloudinary
 webauthn>=2.0,<3.0
+gTTS>=2.5,<3
